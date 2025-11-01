@@ -1,0 +1,186 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <title>Purchase Status - Linazchain</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            border-bottom: 2px solid #4CAF50;
+            padding-bottom: 10px;
+        }
+        .message {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .message.error {
+            background-color: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #c62828;
+        }
+        .message.warning {
+            background-color: #fff3e0;
+            color: #ef6c00;
+            border-left: 4px solid #ef6c00;
+        }
+        .message.success {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #2e7d32;
+        }
+        .message.info {
+            background-color: #e3f2fd;
+            color: #1565c0;
+            border-left: 4px solid #1565c0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+        th {
+            background-color: #4CAF50;
+            color: white;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .status-confirmed {
+            background-color: #4CAF50;
+            color: white;
+        }
+        .status-pending {
+            background-color: #FF9800;
+            color: white;
+        }
+        .status-failed {
+            background-color: #f44336;
+            color: white;
+        }
+        .info-box {
+            background-color: #e3f2fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 20px 0;
+            border-left: 4px solid #2196F3;
+        }
+        .nav-links {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+        .nav-links a {
+            color: #4CAF50;
+            text-decoration: none;
+            margin-right: 20px;
+            font-weight: bold;
+        }
+        .nav-links a:hover {
+            text-decoration: underline;
+        }
+        .tx-hash {
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Transaction Status for Purchase #{{ purchase.id }}</h2>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        <table>
+            <tr>
+                <th>Field</th>
+                <th>Value</th>
+            </tr>
+            <tr>
+                <td><strong>Purchase ID</strong></td>
+                <td>{{ purchase.id }}</td>
+            </tr>
+            <tr>
+                <td><strong>Date Submitted</strong></td>
+                <td>{{ purchase.purchase_date.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+            </tr>
+            <tr>
+                <td><strong>Amount MATIC</strong></td>
+                <td>{{ purchase.amount_matic }} MATIC</td>
+            </tr>
+            <tr>
+                <td><strong>Transaction Hash (TxHash)</strong></td>
+                <td class="tx-hash">{{ purchase.tx_hash }}</td>
+            </tr>
+            <tr>
+                <td><strong>Current Status</strong></td>
+                <td>
+                    <span class="status-badge status-{{ purchase.status.lower() }}">
+                        {{ purchase.status }}
+                    </span>
+                </td>
+            </tr>
+            {% if purchase.status == 'CONFIRMED' %}
+            <tr>
+                <td><strong>Tokens Allocated (LNC)</strong></td>
+                <td><strong style="color: #4CAF50; font-size: 18px;">{{ "{:,.2f}".format(purchase.token_allocated) }} LNC</strong></td>
+            </tr>
+            {% endif %}
+        </table>
+        
+        <div class="info-box">
+            {% if purchase.status == 'PENDING' or purchase.status == 'PENDING_REVIEW' %}
+                <strong>⏳ Please wait...</strong><br>
+                We're waiting for Polygon network confirmation. This usually takes 1-5 minutes.
+                Please check back shortly.
+            {% elif purchase.status == 'FAILED' %}
+                <strong>❌ Payment Failed</strong><br>
+                The payment failed verification. Please ensure the amount and receiving address were correct.
+                If you believe this is an error, please contact support.
+            {% elif purchase.status == 'CONFIRMED' %}
+                <strong>✅ Success!</strong><br>
+                Your purchase has been confirmed and tokens have been allocated to your account.
+            {% endif %}
+        </div>
+        
+        <div class="nav-links">
+            <a href="{{ url_for('buy_tokens') }}">← Back to Buy Page</a>
+            <a href="{{ url_for('index') }}">🏠 Home</a>
+        </div>
+    </div>
+</body>
+</html>

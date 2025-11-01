@@ -1,0 +1,12 @@
+﻿flask==3.0.0
+flask-sqlalchemy==3.1.1
+flask-jwt-extended==4.6.0
+flask-migrate==4.0.5
+werkzeug==3.0.1
+pyotp==2.9.0
+pyqrcode==1.2.1
+pypng==0.20220715.0
+web3==6.11.3
+requests==2.31.0
+python-dotenv==1.0.0
+gunicorn==21.2.0

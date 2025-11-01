@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h1 class="mb-4 text-primary">Linazchain Token Sale - Admin Dashboard</h1>
+        <div class="alert alert-danger" role="alert">
+            <strong>WARNING:</strong> In a production environment, this page MUST be protected by a robust login and role-based access system (e.g., Flask-Login).
+        </div>
+    </div>
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4">
+        <div class="card text-white bg-primary mb-3">
+            <div class="card-header">Total Registered Users</div>
+            <div class="card-body">
+                <h2 class="card-title">{{ total_users }}</h2>
+                <p class="card-text">Total wallet addresses submitted.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-success mb-3">
+            <div class="card-header">Confirmed Volume (USD)</div>
+            <div class="card-body">
+                <h2 class="card-title">${{ total_confirmed_usd }}</h2>
+                <p class="card-text">Total USD value of confirmed payments.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-white bg-info mb-3">
+            <div class="card-header">Pending Volume (USD)</div>
+            <div class="card-body">
+                <h2 class="card-title">${{ total_pending_usd }}</h2>
+                <p class="card-text">Total USD value waiting for payment confirmation.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <h2 class="text-secondary mb-3">Recent Pending Purchases (Requires Action)</h2>
+        <table class="table table-striped table-hover shadow-sm">
+            <thead class="bg-light">
+                <tr>
+                    <th>TX ID</th>
+                    <th>Wallet Address</th>
+                    <th>LNC Amount</th>
+                    <th>USD Value</th>
+                    <th>Payment Method</th>
+                    <th>Time</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for purchase in pending_purchases %}
+                <tr>
+                    <td>#{{ purchase.id }}</td>
+                    <td><small>{{ purchase.buyer.wallet_address }}</small></td>
+                    <td><strong>{{ purchase.lnc_amount | round(2) }} {{ token_symbol }}</strong></td>
+                    <td>${{ purchase.usd_value | round(2) }}</td>
+                    <td>{{ purchase.payment_currency }}</td>
+                    <td>{{ purchase.timestamp.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        <a href="{{ url_for('admin_update_status', tx_id=purchase.id, new_status='confirmed') }}" class="btn btn-sm btn-success">Confirm</a>
+                        <a href="{{ url_for('admin_update_status', tx_id=purchase.id, new_status='failed') }}" class="btn btn-sm btn-danger">Fail</a>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="7" class="text-center">No pending transactions currently.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        
+        <p class="mt-4"><strong>Admin Utility:</strong> Use the action buttons above to manually update the status of transactions after payment verification (e.g., checking for the `tx_hash` on PolygonScan).</p>
+    </div>
+</div>
+
+{% endblock %}

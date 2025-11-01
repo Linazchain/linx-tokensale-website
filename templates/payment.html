@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow-lg border-0 rounded-lg mt-5">
+            <div class="card-header bg-success text-white text-center">
+                <h3 class="fw-light my-4">Step 2: Complete Your Payment</h3>
+                <p class="mb-0">Transaction ID: <strong>#{{ purchase.id }}</strong></p>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-warning" role="alert">
+                    <strong>IMPORTANT:</strong> Your purchase is currently in <strong>PENDING PAYMENT</strong> status. You must send the exact amount below to the specified address to confirm your LNC token allocation.
+                </div>
+                
+                <h4 class="mb-3">Transaction Details:</h4>
+                <ul class="list-group mb-4">
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Tokens Allocated (LNC):
+                        <strong>{{ purchase.lnc_amount | round(2) }} {{ token_symbol }}</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center bg-light">
+                        Amount to Pay:
+                        <strong class="text-danger">{{ instruction_amount_usd | round(2) }} USD equivalent</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Payment Currency:
+                        <strong>{{ instruction_payment_coin }} (ERC-20/Polygon)</strong>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        Current Token Price:
+                        <strong>${{ token_price | round(2) }} per {{ token_symbol }}</strong>
+                    </li>
+                </ul>
+
+                <h4 class="mb-3 mt-4">Payment Instructions:</h4>
+                <ol class="list-group list-group-numbered">
+                    <li class="list-group-item">Send the exact amount of <strong>{{ instruction_amount_usd | round(2) }} USD equivalent</strong> in <strong>{{ instruction_payment_coin }}</strong>.</li>
+                    
+                    <li class="list-group-item">Send the funds to the following **Payment Wallet Address**:
+                        <div class="input-group mt-2">
+                            <input type="text" class="form-control" value="{{ payment_address }}" id="paymentAddress" readonly>
+                            <button class="btn btn-outline-secondary" type="button" onclick="copyText('paymentAddress')">Copy</button>
+                        </div>
+                        <p class="text-muted mt-1 small">**This must be a Polygon/ERC-20 network transfer.**</p>
+                    </li>
+                    
+                    <li class="list-group-item">Do **NOT** forget to include the following unique reference **MEMO** in your transaction if your wallet allows it (optional, but highly recommended for tracking):
+                        <div class="input-group mt-2">
+                            <input type="text" class="form-control" value="{{ instruction_memo }}" id="paymentMemo" readonly>
+                            <button class="btn btn-outline-secondary" type="button" onclick="copyText('paymentMemo')">Copy</button>
+                        </div>
+                    </li>
+                    
+                    <li class="list-group-item">We will verify the transaction hash on-chain. Once confirmed, your LNC tokens will be allocated to your provided wallet address ({{ purchase.buyer.wallet_address }}) after KYC approval.</li>
+                </ol>
+                
+                <div class="d-grid mt-4">
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg">Back to Home / Done Paying</a>
+                </div>
+            </div>
+            
+            <script>
+            function copyText(elementId) {
+                var copyText = document.getElementById(elementId);
+                copyText.select();
+                copyText.setSelectionRange(0, 99999); /* For mobile devices */
+                document.execCommand("copy");
+                alert("Copied: " + copyText.value);
+            }
+            </script>
+        </div>
+    </div>
+</div>
+{% endblock %}

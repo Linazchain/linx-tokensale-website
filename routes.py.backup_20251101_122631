@@ -1,0 +1,252 @@
+from flask import render_template, request, redirect, url_for, flash
+from app import app, db, User, Purchase, Config
+import datetime
+import secrets
+
+# --- Helper Functions ---
+
+# Simple function to check if a wallet address is a valid Ethereum-style address (42 chars, starts with 0x)
+def is_valid_address(address):
+    return address and address.startswith('0x') and len(address) == 42
+
+# --- Web Routes ---
+
+# 1. Home Page (The main sales landing page)
+@app.route('/')
+@app.route('/index')
+def index():
+    context = {
+        'company_name': Config.COMPANY_NAME,
+        'token_name': Config.TOKEN_NAME,
+        'token_symbol': Config.TOKEN_SYMBOL,
+        'token_price': Config.TOKEN_PRICE_USD,
+        'min_purchase': Config.MIN_PURCHASE_USD
+    }
+    return render_template('index.html', title='Home', **context)
+
+# 2. Token Purchase Page
+@app.route('/buy', methods=['GET', 'POST'])
+def buy():
+    context = {
+        'token_symbol': Config.TOKEN_SYMBOL,
+        'token_price': Config.TOKEN_PRICE_USD,
+        'min_purchase': Config.MIN_PURCHASE_USD,
+        'max_purchase': Config.MAX_PURCHASE_USD
+    }
+    
+    if request.method == 'POST':
+        # Get data from the form
+        wallet_address = request.form.get('wallet_address').strip()
+        usd_amount = request.form.get('usd_amount')
+        payment_currency = request.form.get('payment_currency')
+        
+        # --- Basic Input Validation ---
+        if not is_valid_address(wallet_address):
+            flash('Invalid wallet address format. Must be a 42-character address starting with 0x.', 'danger')
+            return redirect(url_for('buy'))
+        
+        try:
+            usd_amount = float(usd_amount)
+            if not (Config.MIN_PURCHASE_USD <= usd_amount <= Config.MAX_PURCHASE_USD):
+                flash(f'Purchase amount must be between ${Config.MIN_PURCHASE_USD} and ${Config.MAX_PURCHASE_USD}.', 'danger')
+                return redirect(url_for('buy'))
+        except ValueError:
+            flash('Invalid purchase amount.', 'danger')
+            return redirect(url_for('buy'))
+
+        # Calculate LNC tokens
+        lnc_amount = usd_amount / Config.TOKEN_PRICE_USD
+        
+        # --- Database Logic ---
+        # 1. Get or create the User
+        user = User.query.filter_by(wallet_address=wallet_address).first()
+        if user is None:
+            user = User(wallet_address=wallet_address, kyc_status='pending')
+            db.session.add(user)
+        
+        # 2. Create the Purchase record
+        # A simple placeholder for a unique transaction hash (simulating what a real crypto transaction would have)
+        dummy_tx_hash = '0x' + secrets.token_hex(32) 
+        
+        purchase = Purchase(
+            lnc_amount=lnc_amount,
+            usd_value=usd_amount,
+            user_id=user.id,
+            payment_currency=payment_currency,
+            tx_hash=dummy_tx_hash,
+            status='pending_payment'
+        )
+        
+        db.session.add(purchase)
+        db.session.commit()
+        
+        # Redirect to the payment confirmation page
+        flash('Purchase request submitted successfully. Please complete your payment.', 'success')
+        return redirect(url_for('payment', tx_id=purchase.id))
+        
+    return render_template('buy.html', title='Buy Token', **context)
+
+# 3. Payment Confirmation and Instruction Page
+@app.route('/payment/<int:tx_id>')
+def payment(tx_id):
+    purchase = Purchase.query.get_or_404(tx_id)
+    
+    # Simple check for security: only show payment instructions if status is pending
+    if purchase.status != 'pending_payment':
+        flash('This transaction has already been processed or is no longer pending.', 'warning')
+        return redirect(url_for('index'))
+        
+    context = {
+        'purchase': purchase,
+        'payment_address': Config.PAYMENT_WALLET_ADDRESS,
+        'token_symbol': Config.TOKEN_SYMBOL,
+        'token_price': Config.TOKEN_PRICE_USD,
+        # Instructions for the user
+        'instruction_amount_usd': purchase.usd_value,
+        'instruction_payment_coin': purchase.payment_currency,
+        'instruction_memo': f'LNC-TX-{purchase.id}' # Unique memo to track payment
+    }
+    
+    return render_template('payment.html', title='Complete Payment', **context)
+
+# 4. Admin Dashboard (For Tracking and Control)
+@app.route('/admin_dashboard')
+def admin_dashboard():
+    # --- Control/Tracking Data ---
+    
+    # Total Users
+    total_users = User.query.count()
+    
+    # Total Volume Sold (Confirmed)
+    total_confirmed_usd = db.session.query(db.func.sum(Purchase.usd_value)).filter_by(status='confirmed').scalar() or 0.0
+    total_confirmed_lnc = db.session.query(db.func.sum(Purchase.lnc_amount)).filter_by(status='confirmed').scalar() or 0.0
+
+    # Pending Volume
+    total_pending_usd = db.session.query(db.func.sum(Purchase.usd_value)).filter_by(status='pending_payment').scalar() or 0.0
+
+    # Recent Pending Purchases for review
+    pending_purchases = Purchase.query.filter_by(status='pending_payment').order_by(Purchase.timestamp.desc()).limit(10).all()
+
+    context = {
+        'total_users': total_users,
+        'total_confirmed_usd': f'{total_confirmed_usd:,.2f}',
+        'total_confirmed_lnc': f'{total_confirmed_lnc:,.2f}',
+        'total_pending_usd': f'{total_pending_usd:,.2f}',
+        'pending_purchases': pending_purchases,
+        'token_symbol': Config.TOKEN_SYMBOL
+    }
+
+    # NOTE: In a real production environment, this route would require a proper login system (Flask-Login) 
+    # and role-based access control to protect it. For now, it's open for development review.
+    return render_template('admin_dashboard.html', title='Admin Dashboard', **context)
+
+
+# --- Example utility to update transaction status (Manually for admin testing) ---
+# NOTE: In production, this would be triggered by an automated blockchain payment monitoring service.
+@app.route('/admin_update_status/<int:tx_id>/<string:new_status>')
+def admin_update_status(tx_id, new_status):
+    purchase = Purchase.query.get_or_404(tx_id)
+    if new_status in ['confirmed', 'failed', 'refunded']:
+        purchase.status = new_status
+        db.session.commit()
+        flash(f'Transaction {tx_id} status updated to {new_status}.', 'info')
+    return redirect(url_for('admin_dashboard'))
+
+# Re-import to register all routes with the app object
+from app import app
+
+# ============================================
+# PURCHASE STATUS ROUTES (Auto-generated)
+# ============================================
+
+@app.route('/confirm_purchase', methods=['POST'])
+@login_required
+def confirm_purchase():
+    """Handle purchase confirmation with blockchain verification"""
+    
+    # 0. Initial Checks
+    if current_user.kyc_status != 'APPROVED':
+        flash('KYC required. Please complete identity verification before purchasing.', 'error')
+        return redirect(url_for('start_kyc'))
+
+    tx_hash = request.form.get('tx_hash', '').strip()
+    
+    try:
+        amount_matic = float(request.form.get('amount', 0))
+        if amount_matic <= 0:
+            raise ValueError("Invalid amount")
+    except (TypeError, ValueError):
+        flash('Invalid purchase amount.', 'error')
+        return redirect(url_for('buy_tokens'))
+
+    # 1. Look for existing purchase record (avoid duplicates)
+    existing_purchase = Purchase.query.filter_by(tx_hash=tx_hash).first()
+    if existing_purchase:
+        flash(f'Transaction hash {tx_hash} already submitted. Status: {existing_purchase.status}', 'info')
+        return redirect(url_for('purchase_status', purchase_id=existing_purchase.id))
+
+    # 2. Create preliminary database record (Status PENDING_REVIEW)
+    new_purchase = Purchase(
+        user_id=current_user.id,
+        amount_matic=amount_matic,
+        tx_hash=tx_hash,
+        status='PENDING_REVIEW'  # Waiting for chain verification
+    )
+    db.session.add(new_purchase)
+    db.session.commit()
+    
+    # 3. Web3 Verification Call
+    try:
+        from web3_service import is_transaction_confirmed, LINX_WALLET_ADDRESS
+        
+        # Check Polygon network for confirmation
+        verification_status = is_transaction_confirmed(tx_hash, LINX_WALLET_ADDRESS, amount_matic)
+
+        # 4. Handle Verification Result
+        if verification_status == 'CONFIRMED':
+            # Token Allocation Logic (1 MATIC = 100 LNC)
+            TOKEN_EXCHANGE_RATE = 100 
+            tokens = amount_matic * TOKEN_EXCHANGE_RATE
+            
+            new_purchase.status = 'CONFIRMED'
+            new_purchase.token_allocated = tokens
+            db.session.commit()
+            
+            flash(f'Purchase confirmed! {tokens:,.2f} LNC tokens allocated.', 'success')
+            
+        else:
+            # FAILED or PENDING
+            simple_status = verification_status.split(':')[0]
+            new_purchase.status = simple_status
+            db.session.commit()
+            
+            if 'PENDING' in verification_status:
+                flash(f'Transaction submitted but not yet mined. Status: {verification_status}', 'info')
+            else:
+                flash(f'Transaction failed verification: {verification_status}', 'error')
+                
+    except Exception as e:
+        new_purchase.status = 'ERROR'
+        db.session.commit()
+        flash(f'Verification error: {str(e)}', 'error')
+
+    return redirect(url_for('purchase_status', purchase_id=new_purchase.id))
+
+
+@app.route('/purchase_status/<int:purchase_id>')
+@login_required
+def purchase_status(purchase_id):
+    """Display purchase status page"""
+    purchase = Purchase.query.get_or_404(purchase_id)
+    
+    # Security check: ensure user can only view their own purchases
+    if purchase.user_id != current_user.id:
+        flash('Unauthorized access to purchase record.', 'error')
+        return redirect(url_for('index'))
+        
+    return render_template('purchase_status.html', purchase=purchase)
+
+# ============================================
+# END PURCHASE STATUS ROUTES
+# ============================================
+

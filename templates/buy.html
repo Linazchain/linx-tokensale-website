@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-6">
+        <div class="card shadow-lg border-0 rounded-lg mt-5">
+            <div class="card-header bg-primary text-white text-center">
+                <h3 class="fw-light my-4">Purchase {{ token_symbol }} Token</h3>
+            </div>
+            <div class="card-body">
+                <p class="text-muted text-center">Current Price: <strong>${{ token_price | round(2) }}</strong> per {{ token_symbol }} | Min Purchase: <strong>${{ min_purchase }} USD</strong></p>
+                <form method="POST" action="{{ url_for('buy') }}">
+                    <div class="mb-3">
+                        <label for="wallet_address" class="form-label">Your Receiving Wallet Address (ERC-20/Polygon)</label>
+                        <input type="text" class="form-control" id="wallet_address" name="wallet_address" placeholder="e.g., 0x..." required pattern="0x[a-fA-F0-9]{40}" title="Must be a valid 42-character Ethereum address starting with 0x">
+                        <div class="form-text">This is where your {{ token_symbol }} tokens will be sent.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="usd_amount" class="form-label">Purchase Amount (USD)</label>
+                        <input type="number" class="form-control" id="usd_amount" name="usd_amount" placeholder="Minimum ${{ min_purchase }}" required step="1.0" min="{{ min_purchase }}" max="{{ max_purchase }}">
+                        <div class="form-text">Enter the equivalent USD amount you wish to spend.</div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="payment_currency" class="form-label">Payment Method</label>
+                        <select class="form-select" id="payment_currency" name="payment_currency" required>
+                            <option value="">Select a currency...</option>
+                            <option value="ETH">ETH (Ethereum)</option>
+                            <option value="USDT">USDT (Tether)</option>
+                            <option value="USDC">USDC (USD Coin)</option>
+                            <option value="MATIC">MATIC (Polygon)</option>
+                            </select>
+                        <div class="form-text">You will receive the payment address on the next step.</div>
+                    </div>
+
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success btn-lg">Submit Purchase Request</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="p-5 mb-4 bg-light rounded-3 text-center">
+    <div class="container-fluid py-5">
+        <h1 class="display-3 fw-bold">{{ company_name }} Token Offering</h1>
+        <p class="col-md-10 fs-4 mx-auto">Welcome to the official token sale for **{{ token_name }} ({{ token_symbol }})**. We are building the leading platform for real-world asset (RWA) tokenization on the blockchain.</p>
+        
+        <div class="card shadow-lg mx-auto" style="max-width: 400px;">
+            <div class="card-body">
+                <h5 class="card-title text-primary">Current Token Price</h5>
+                <h2 class="card-text display-4 fw-bold">${{ token_price | round(2) }}</h2>
+                <p class="text-muted">per {{ token_symbol }}</p>
+            </div>
+        </div>
+
+        <h2 class="mt-5">Ready to Secure Your Tokens?</h2>
+        <p class="lead">Minimum purchase is **${{ min_purchase }} USD** equivalent.</p>
+        <a class="btn btn-success btn-lg mt-3" href="{{ url_for('buy') }}" role="button">
+            Buy {{ token_symbol }} Now
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-4">
+        <h2>Robust & Compliant</h2>
+        <p>Built with robust Python back-end and an auditable transaction ledger for full tracking and regulatory compliance, as detailed in our Offering Memorandum.</p>
+    </div>
+    <div class="col-md-4">
+        <h2>Scalable Infrastructure</h2>
+        <p>Your platform uses **Flask-SQLAlchemy** for a reliable, expandable database, making it easy to add new features, data points, and dashboards as you grow.</p>
+    </div>
+    <div class="col-md-4">
+        <h2>Full Control</h2>
+        <p>Every transaction, user wallet, and purchase status is tracked and controlled via a dedicated database, allowing you to monitor the entire sale in real-time.</p>
+    </div>
+</div>
+
+{% endblock %}
