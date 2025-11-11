@@ -1,0 +1,59 @@
+﻿{
+    "name": "Linazchain RWA Platform Development Environment",
+    "build": {
+        "dockerfile": "Dockerfile",
+        "context": ".."
+    },
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "python.defaultInterpreterPath": "/home/codespace/workspace/backend/venv/bin/python",
+                "python.linting.enabled": true,
+                "python.linting.pylintEnabled": true,
+                "python.formatting.provider": "black",
+                "editor.formatOnSave": true,
+                "editor.tabSize": 2,
+                "files.trimTrailingWhitespace": true,
+                "files.insertFinalNewline": true
+            },
+            "extensions": [
+                "ms-python.python",
+                "ms-python.vscode-pylance",
+                "ms-python.black-formatter",
+                "ritwickdey.liveserver",
+                "juanblanco.solidity",
+                "formulahendry.code-runner",
+                "mhutchie.git-graph",
+                "eamodio.gitlens",
+                "dbaeumer.vscode-eslint",
+                "esbenp.prettier-vscode",
+                "ms-vscode.live-server"
+            ]
+        }
+    },
+    "postCreateCommand": "bash .devcontainer/setup.sh",
+    "forwardPorts": [5000, 8545, 3000],
+    "portsAttributes": {
+        "5000": {
+            "label": "Flask Backend",
+            "onAutoForward": "notify"
+        },
+        "8545": {
+            "label": "Hardhat Node",
+            "onAutoForward": "silent"
+        },
+        "3000": {
+            "label": "Frontend Dev Server",
+            "onAutoForward": "notify"
+        }
+    },
+    "features": {
+        "ghcr.io/devcontainers/features/docker-in-docker:2": {},
+        "ghcr.io/devcontainers/features/github-cli:1": {}
+    },
+    "remoteUser": "codespace",
+    "remoteEnv": {
+        "PYTHONUNBUFFERED": "1",
+        "NODE_ENV": "development"
+    }
+}
