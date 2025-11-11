@@ -1,5 +1,5 @@
 ﻿{
-    "name": "Linazchain RWA Platform Development Environment",
+    "name": "Linazchain Backend Development Environment",
     "build": {
         "dockerfile": "Dockerfile",
         "context": ".."
@@ -7,53 +7,66 @@
     "customizations": {
         "vscode": {
             "settings": {
-                "python.defaultInterpreterPath": "/home/codespace/workspace/backend/venv/bin/python",
+                "python.defaultInterpreterPath": "/workspace/venv/bin/python",
                 "python.linting.enabled": true,
                 "python.linting.pylintEnabled": true,
+                "python.linting.flake8Enabled": true,
                 "python.formatting.provider": "black",
+                "python.testing.pytestEnabled": true,
                 "editor.formatOnSave": true,
-                "editor.tabSize": 2,
+                "editor.tabSize": 4,
                 "files.trimTrailingWhitespace": true,
-                "files.insertFinalNewline": true
+                "files.insertFinalNewline": true,
+                "[python]": {
+                    "editor.tabSize": 4,
+                    "editor.insertSpaces": true
+                }
             },
             "extensions": [
                 "ms-python.python",
                 "ms-python.vscode-pylance",
                 "ms-python.black-formatter",
-                "ritwickdey.liveserver",
-                "juanblanco.solidity",
-                "formulahendry.code-runner",
+                "ms-python.flake8",
+                "ms-python.pylint",
+                "ms-python.debugpy",
+                "mtxr.sqltools",
+                "mtxr.sqltools-driver-pg",
+                "cweijan.vscode-redis-client",
+                "rangav.vscode-thunder-client",
+                "humao.rest-client",
                 "mhutchie.git-graph",
-                "eamodio.gitlens",
-                "dbaeumer.vscode-eslint",
-                "esbenp.prettier-vscode",
-                "ms-vscode.live-server"
+                "eamodio.gitlens"
             ]
         }
     },
     "postCreateCommand": "bash .devcontainer/setup.sh",
-    "forwardPorts": [5000, 8545, 3000],
+    "forwardPorts": [5000, 5432, 6379],
     "portsAttributes": {
         "5000": {
             "label": "Flask Backend",
             "onAutoForward": "notify"
         },
-        "8545": {
-            "label": "Hardhat Node",
+        "5432": {
+            "label": "PostgreSQL",
             "onAutoForward": "silent"
         },
-        "3000": {
-            "label": "Frontend Dev Server",
-            "onAutoForward": "notify"
+        "6379": {
+            "label": "Redis",
+            "onAutoForward": "silent"
         }
     },
     "features": {
         "ghcr.io/devcontainers/features/docker-in-docker:2": {},
-        "ghcr.io/devcontainers/features/github-cli:1": {}
+        "ghcr.io/devcontainers/features/github-cli:1": {},
+        "ghcr.io/devcontainers-contrib/features/postgres-asdf:1": {
+            "version": "15"
+        },
+        "ghcr.io/eitsupi/devcontainer-features/redis-server:1": {}
     },
-    "remoteUser": "codespace",
+    "remoteUser": "vscode",
     "remoteEnv": {
         "PYTHONUNBUFFERED": "1",
-        "NODE_ENV": "development"
+        "FLASK_ENV": "development",
+        "FLASK_DEBUG": "1"
     }
 }
