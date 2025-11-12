@@ -1,5 +1,5 @@
 {
-    "name": "Linazchain Backend Development",
+    "name": "Backend Dev Environment",
     "build": {
         "dockerfile": "Dockerfile",
         "context": ".."
@@ -9,31 +9,16 @@
             "settings": {
                 "python.defaultInterpreterPath": "/workspace/venv/bin/python",
                 "python.linting.enabled": true,
-                "python.linting.pylintEnabled": true,
-                "python.linting.flake8Enabled": true,
                 "python.formatting.provider": "black",
-                "python.testing.pytestEnabled": true,
-                "editor.formatOnSave": true,
-                "editor.tabSize": 4,
-                "files.trimTrailingWhitespace": true,
-                "files.insertFinalNewline": true,
-                "[python]": {
-                    "editor.tabSize": 4,
-                    "editor.insertSpaces": true
-                }
+                "editor.formatOnSave": true
             },
             "extensions": [
                 "ms-python.python",
                 "ms-python.vscode-pylance",
                 "ms-python.black-formatter",
-                "ms-python.flake8",
-                "ms-toolsai.jupyter",
                 "mtxr.sqltools",
                 "mtxr.sqltools-driver-pg",
-                "humao.rest-client",
-                "rangav.vscode-thunder-client",
-                "mhutchie.git-graph",
-                "eamodio.gitlens"
+                "humao.rest-client"
             ]
         }
     },
@@ -41,18 +26,9 @@
     "postStartCommand": "sudo service postgresql start && sudo service redis-server start",
     "forwardPorts": [5000, 5432, 6379],
     "portsAttributes": {
-        "5000": {
-            "label": "Flask Backend",
-            "onAutoForward": "notify"
-        },
-        "5432": {
-            "label": "PostgreSQL",
-            "onAutoForward": "silent"
-        },
-        "6379": {
-            "label": "Redis",
-            "onAutoForward": "silent"
-        }
+        "5000": {"label": "Flask", "onAutoForward": "notify"},
+        "5432": {"label": "PostgreSQL", "onAutoForward": "silent"},
+        "6379": {"label": "Redis", "onAutoForward": "silent"}
     },
     "features": {
         "ghcr.io/devcontainers/features/docker-in-docker:2": {},
@@ -62,7 +38,6 @@
     "remoteEnv": {
         "PYTHONUNBUFFERED": "1",
         "FLASK_ENV": "development",
-        "FLASK_DEBUG": "1",
         "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/linazchain_db",
         "REDIS_URL": "redis://localhost:6379/0"
     }

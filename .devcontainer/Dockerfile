@@ -1,11 +1,8 @@
-# Use Python 3.11 base image
 FROM mcr.microsoft.com/devcontainers/python:3.11-bullseye
 
-# Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive
 ENV PYTHONUNBUFFERED=1
 
-# Install system dependencies including PostgreSQL and Redis
 RUN apt-get update && apt-get install -y \
     postgresql \
     postgresql-contrib \
@@ -20,29 +17,18 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Node.js
-RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
-    && apt-get install -y nodejs \
-    && npm install -g npm@latest
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs
 
-# Configure PostgreSQL
 RUN service postgresql start && \
     su - postgres -c "psql -c \"ALTER USER postgres PASSWORD 'postgres';\"" && \
     su - postgres -c "psql -c \"CREATE DATABASE linazchain_db;\"" || true
 
-# Set working directory
 WORKDIR /workspace
 
-# Install Python development tools
 RUN pip install --upgrade pip setuptools wheel && \
     pip install black flake8 pylint pytest pytest-cov ipython
 
-# Setup script to start services
-RUN echo '#!/bin/bash\nservice postgresql start\nservice redis-server start\necho "Services started"\nexec "\$@"' > /usr/local/bin/start-services.sh && \
-    chmod +x /usr/local/bin/start-services.sh
-
-# Expose ports
 EXPOSE 5000 5432 6379
 
-# Default command
 CMD ["sleep", "infinity"]
