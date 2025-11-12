@@ -1,5 +1,5 @@
 ﻿{
-    "name": "Linazchain Backend Development Environment",
+    "name": "Linazchain Backend - Fixed Configuration",
     "build": {
         "dockerfile": "Dockerfile",
         "context": ".."
@@ -27,13 +27,11 @@
                 "ms-python.vscode-pylance",
                 "ms-python.black-formatter",
                 "ms-python.flake8",
-                "ms-python.pylint",
-                "ms-python.debugpy",
+                "ms-toolsai.jupyter",
                 "mtxr.sqltools",
                 "mtxr.sqltools-driver-pg",
-                "cweijan.vscode-redis-client",
-                "rangav.vscode-thunder-client",
                 "humao.rest-client",
+                "rangav.vscode-thunder-client",
                 "mhutchie.git-graph",
                 "eamodio.gitlens"
             ]
@@ -57,16 +55,15 @@
     },
     "features": {
         "ghcr.io/devcontainers/features/docker-in-docker:2": {},
-        "ghcr.io/devcontainers/features/github-cli:1": {},
-        "ghcr.io/devcontainers-contrib/features/postgres-asdf:1": {
-            "version": "15"
-        },
-        "ghcr.io/eitsupi/devcontainer-features/redis-server:1": {}
+        "ghcr.io/devcontainers/features/github-cli:1": {}
     },
-    "remoteUser": "vscode",
+    "remoteUser": "root",
     "remoteEnv": {
         "PYTHONUNBUFFERED": "1",
         "FLASK_ENV": "development",
-        "FLASK_DEBUG": "1"
-    }
+        "FLASK_DEBUG": "1",
+        "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/linazchain_db",
+        "REDIS_URL": "redis://localhost:6379/0"
+    },
+    "postStartCommand": "service postgresql start && service redis-server start"
 }
