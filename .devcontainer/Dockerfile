@@ -1,4 +1,4 @@
-﻿# Use Python 3.11 base image
+# Use Python 3.11 base image
 FROM mcr.microsoft.com/devcontainers/python:3.11-bullseye
 
 # Set environment variables
@@ -20,7 +20,7 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Node.js (optional for any frontend tooling)
+# Install Node.js
 RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
     && apt-get install -y nodejs \
     && npm install -g npm@latest
@@ -38,23 +38,11 @@ RUN pip install --upgrade pip setuptools wheel && \
     pip install black flake8 pylint pytest pytest-cov ipython
 
 # Setup script to start services
-RUN echo '#!/bin/bash\n\
-service postgresql start\n\
-service redis-server start\n\
-echo "Services started: PostgreSQL and Redis"\n\
-exec "\$@"' > /usr/local/bin/start-services.sh && \
+RUN echo '#!/bin/bash\nservice postgresql start\nservice redis-server start\necho "Services started"\nexec "\$@"' > /usr/local/bin/start-services.sh && \
     chmod +x /usr/local/bin/start-services.sh
-
-# Create entrypoint script
-RUN echo '#!/bin/bash\n\
-service postgresql start\n\
-service redis-server start\n\
-exec "\$@"' > /entrypoint.sh && \
-    chmod +x /entrypoint.sh
 
 # Expose ports
 EXPOSE 5000 5432 6379
 
-# Set the entrypoint
-ENTRYPOINT ["/entrypoint.sh"]
+# Default command
 CMD ["sleep", "infinity"]

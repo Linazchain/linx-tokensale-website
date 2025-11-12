@@ -1,5 +1,5 @@
-﻿{
-    "name": "Linazchain Backend - Fixed Configuration",
+{
+    "name": "Linazchain Backend Development",
     "build": {
         "dockerfile": "Dockerfile",
         "context": ".."
@@ -38,6 +38,7 @@
         }
     },
     "postCreateCommand": "bash .devcontainer/setup.sh",
+    "postStartCommand": "sudo service postgresql start && sudo service redis-server start",
     "forwardPorts": [5000, 5432, 6379],
     "portsAttributes": {
         "5000": {
@@ -64,6 +65,5 @@
         "FLASK_DEBUG": "1",
         "DATABASE_URL": "postgresql://postgres:postgres@localhost:5432/linazchain_db",
         "REDIS_URL": "redis://localhost:6379/0"
-    },
-    "postStartCommand": "service postgresql start && service redis-server start"
+    }
 }
